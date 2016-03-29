@@ -123,6 +123,10 @@ etc. will be bumped periodically by core maintainers across all samples.
 A sample may be marked as deprecated and removed from the codebase if it's no
 longer of use to the community (eg. using an unmaintained or deprecated tool).
 
+# Git branches
+
+Do not use the `master` branch for development or pull requests. Each sample has its own development branch so that fixes in a sample can be merged into others easily. Read this page about [Development branches](https://github.com/googlesamples/android-architecture/wiki/Development-branches).
+
 # Documentation
 
 There must be at least a README.md file in the project's top-level directory
