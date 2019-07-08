@@ -1,4 +1,7 @@
+# On GitHub
+Use GitHub to [compare code between branches](https://github.com/googlesamples/android-architecture/compare/master).
 
+# From command line
 Use git to show differences between branches. For example:
 
 
