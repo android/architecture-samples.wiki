@@ -43,7 +43,7 @@ alt="Screenshot" width="320"/>
 
 ### Statistics Screen
 
-Shows number of active tasks and completed tasks.
+Shows the percentage of active tasks and completed tasks.
 
 <img
 src="https://github.com/googlesamples/android-architecture/wiki/images/stats.png"
@@ -52,7 +52,7 @@ alt="Screenshot" width="320"/>
 ## Flavors
 
 The project has a flavor dimension to let the developer test against fake data
-or the real remote data source. <strong><code>mock</code></strong> will use a fake remote data source, and <strong><code>prod</code></strong> the real, production remote data source.
+or the real remote data source. <strong><code>mock</code></strong> will use a fake remote data source that returns immediately, and <strong><code>prod</code></strong> a remote data source that simulates a slow network request with a small delay.
 
 ## Data Sources 
 
@@ -85,11 +85,10 @@ in-memory object, similar to the in-memory cache. See <code>FakeTasksRemoteDataS
 The <code>prod</code> flavor does something similar but it adds a delay, simulating lag in the
 network. See Tasks<code>RemoteDataSource</code> class.
 
-## Dependency Injection
+## Object creation and dependency injection
 
-For testability, we have implemented manual injection of the tasks repository.
-The <code>Injection</code> class exists in both <strong><code>mock/</code></strong> and <strong><code>prod/ </code></strong>directories so it's replaced depending on the selected flavor to provide the
-different modules in compilation time.
+The <code>ServiceLocator</code> class exists in both <strong><code>mock/</code></strong> and <strong><code>prod/ </code></strong>directories so it's replaced depending on the selected flavor to provide the
+different modules in compilation time. It creates the `TasksRepository` and its dependencies, which are passed via [Dependency Injection](https://en.wikipedia.org/wiki/Dependency_injection).
 
 ## Testing
 
@@ -102,41 +101,35 @@ data. Tests run very fast and, because the remote data source is fake, no
 production data will be modified.
   * <strong>Running against the prod version.</strong> Tests will take longer because the network latency will be simulated.
 
-
 UI tests are equal in all architectures as the app's behavior must not change
 between variants.
 
 Run tests with the mock version executing:
-
 
 ```
 $ ./gradlew connectedMockDebugAndroidTest
 ```
 (or cMDAT)
 
+Or from Android Studio running all Android tests.
+
 Device/emulator requirements:
 
   * Disable animations
-  * Start tests in portrait mode
+  * A real-world screen resolution
 
 ### Unit tests
 
-Those tests are for individual classes and as such, they vary between
-architectures.
+Those tests are for individual classes and as such, they vary between architectures.
 
-## Threading, async execution and network requests
+Run unit test executing:
 
-Threading is hard and out of the scope of the project. Some samples may offload
-work to another thread (Loaders use AsyncTask, for example) but not all
-variants are guaranteed to do slow work on another thread, like waiting for a
-network request to come back.
+```
+$ ./gradlew test
+```
 
-The delay as a result of a network request is simulated using
-Handler.postDelayed in synchronous samples (e.g. MVP) and a simple
-Thread.sleep() in asynchronous variants (e.g. MVP-Loaders). 
+Or from Android Studio choosing all JUnit tests.
 
-## Configuration changes
+### Robolectric tests
 
-After a configuration change, like a screen rotation, the app must have a way
-to retain its state.
-
+Tests in the `sharedTest/` directory contain the Robolectric tests that can be run both as host-side tests (alongside unit tests) or as Instrumented tests (with the UI tests). In this case they run fragment tests in isolation.
